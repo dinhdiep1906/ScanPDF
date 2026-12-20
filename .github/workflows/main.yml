@@ -1,0 +1,41 @@
+name: Build Scan PDF APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Lấy mã nguồn dự án
+        uses: actions/checkout@v4
+
+      - name: Cài đặt Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Cài đặt Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+
+      - name: Khởi tạo Android & Giữ nguyên code ứng dụng
+        run: |
+          cp -r lib lib_backup
+          cp pubspec.yaml pubspec_backup.yaml
+          flutter create .
+          rm -rf lib
+          mv lib_backup lib
+          mv pubspec_backup.yaml pubspec.yaml
+          flutter pub get
+
+      - name: Đóng gói file APK
+        run: flutter build apk --release
+
+      - name: Xuất file APK để tải về
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-quet-van-ban-pdf
+          path: build/app/outputs/flutter-apk/app-release.apk

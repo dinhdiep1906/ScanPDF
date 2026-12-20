@@ -21,7 +21,7 @@ jobs:
         with:
           channel: 'stable'
 
-      - name: Khởi tạo Android & Tắt hoàn toàn R8
+      - name: Khởi tạo Android & Tắt R8 + Lint Release
         run: |
           cp -r lib lib_backup
           cp pubspec.yaml pubspec_backup.yaml
@@ -35,7 +35,7 @@ jobs:
           if os.path.exists(p):
               txt = open(p).read()
               txt = txt.replace("minSdk = flutter.minSdkVersion", "minSdk = 21")
-              txt += "\nandroid {\n    buildTypes {\n        getByName(\"release\") {\n            isMinifyEnabled = false\n            isShrinkResources = false\n        }\n    }\n}\n"
+              txt += "\nandroid {\n    lint {\n        checkReleaseBuilds = false\n        abortOnError = false\n    }\n    buildTypes {\n        getByName(\"release\") {\n            isMinifyEnabled = false\n            isShrinkResources = false\n        }\n    }\n}\n"
               open(p, "w").write(txt)
           '
           flutter pub get

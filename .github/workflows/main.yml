@@ -21,7 +21,7 @@ jobs:
         with:
           channel: 'stable'
 
-      - name: Khởi tạo Android & Tắt R8 xung đột ML Kit
+      - name: Khởi tạo Android & Tắt hoàn toàn R8
         run: |
           cp -r lib lib_backup
           cp pubspec.yaml pubspec_backup.yaml
@@ -29,10 +29,15 @@ jobs:
           rm -rf lib
           mv lib_backup lib
           mv pubspec_backup.yaml pubspec.yaml
-          sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 21/g' android/app/build.gradle.kts || true
-          sed -i 's/minSdkVersion flutter.minSdkVersion/minSdkVersion 21/g' android/app/build.gradle || true
-          sed -i 's/getByName("release") {/getByName("release") {\n            isMinifyEnabled = false\n            isShrinkResources = false/g' android/app/build.gradle.kts || true
-          sed -i 's|mavenCentral()|maven("https://aliyun.com")\n        maven("https://aliyun.com")\n        mavenCentral()|g' android/settings.gradle.kts || true
+          python3 -c '
+          import os
+          p = "android/app/build.gradle.kts"
+          if os.path.exists(p):
+              txt = open(p).read()
+              txt = txt.replace("minSdk = flutter.minSdkVersion", "minSdk = 21")
+              txt += "\nandroid {\n    buildTypes {\n        getByName(\"release\") {\n            isMinifyEnabled = false\n            isShrinkResources = false\n        }\n    }\n}\n"
+              open(p, "w").write(txt)
+          '
           flutter pub get
 
       - name: Đóng gói file APK

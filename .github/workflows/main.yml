@@ -21,7 +21,7 @@ jobs:
         with:
           channel: 'stable'
 
-      - name: Khởi tạo Android & Giữ nguyên code ứng dụng
+      - name: Khởi tạo Android & Tắt R8 xung đột ML Kit
         run: |
           cp -r lib lib_backup
           cp pubspec.yaml pubspec_backup.yaml
@@ -31,11 +31,12 @@ jobs:
           mv pubspec_backup.yaml pubspec.yaml
           sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 21/g' android/app/build.gradle.kts || true
           sed -i 's/minSdkVersion flutter.minSdkVersion/minSdkVersion 21/g' android/app/build.gradle || true
+          sed -i 's/getByName("release") {/getByName("release") {\n            isMinifyEnabled = false\n            isShrinkResources = false/g' android/app/build.gradle.kts || true
           sed -i 's|mavenCentral()|maven("https://aliyun.com")\n        maven("https://aliyun.com")\n        mavenCentral()|g' android/settings.gradle.kts || true
           flutter pub get
 
       - name: Đóng gói file APK
-        run: flutter build apk --release --no-shrink
+        run: flutter build apk --release
 
       - name: Xuất file APK để tải về
         uses: actions/upload-artifact@v4

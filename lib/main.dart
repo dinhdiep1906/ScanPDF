@@ -333,3 +333,102 @@ class _ScannerHomeScreenState extends State<ScannerHomeScreen> {
       children: [
         SizedBox(
           height: 86,
+  child: ListView.builder(
+scrollDirection: Axis.horizontal,
+padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+itemCount: _pages.length,
+itemBuilder: (ctx, i) {
+final selected = i == _selectedIndex;
+return GestureDetector(
+onTap: () => _selectPage(i),
+child: Container(
+width: 64,
+margin: const EdgeInsets.only(right: 8),
+decoration: BoxDecoration(
+border: Border.all(
+color: selected ? Colors.indigo : Colors.grey.shade400,
+width: selected ? 3 : 1,
+),
+borderRadius: BorderRadius.circular(8),
+),
+child: Stack(
+fit: StackFit.expand,
+children: [
+ClipRRect(
+borderRadius: BorderRadius.circular(6),
+child: Image.file(_pages[i].imageFile, fit: BoxFit.cover),
+),
+Positioned(
+bottom: 2,
+right: 4,
+child: Container(
+padding: const EdgeInsets.symmetric(horizontal: 4),
+color: Colors.black54,
+child: Text(
+'${i + 1}',
+style: const TextStyle(
+color: Colors.white, fontSize: 11),
+),
+),
+),
+],
+),
+),
+);
+},
+),
+),
+Expanded(
+child: Padding(
+padding: const EdgeInsets.symmetric(horizontal: 12),
+child: Column(
+crossAxisAlignment: CrossAxisAlignment.stretch,
+children: [
+Text(
+'Văn bản đọc được từ Trang ${_selectedIndex + 1} (có thể sửa trực tiếp):',
+style: const TextStyle(fontWeight: FontWeight.bold),
+),
+const SizedBox(height: 6),
+Expanded(
+child: TextField(
+controller: _textController,
+maxLines: null,
+expands: true,
+textAlignVertical: TextAlignVertical.top,
+decoration: InputDecoration(
+border: OutlineInputBorder(
+borderRadius: BorderRadius.circular(8)),
+hintText: 'Không nhận diện được chữ hoặc trang trống...',
+),
+),
+),
+],
+),
+),
+),
+Padding(
+padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+child: Row(
+children: [
+Expanded(
+child: OutlinedButton.icon(
+onPressed: _exportImagePdf,
+icon: const Icon(Icons.picture_as_pdf),
+label: const Text('Xuất PDF Ảnh'),
+),
+),
+const SizedBox(width: 8),
+Expanded(
+child: FilledButton.icon(
+onPressed: _exportTextPdf,
+icon: const Icon(Icons.text_snippet),
+label: const Text('Xuất PDF Chữ'),
+),
+),
+],
+),
+),
+],
+);
+}
+}
